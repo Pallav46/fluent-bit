@@ -21,6 +21,8 @@
 #define FLB_OUT_AZURE_BLOB_H
 
 #include <fluent-bit/flb_output_plugin.h>
+#include <fluent-bit/flb_hash_table.h>
+#include <fluent-bit/flb_pthread.h>
 #include <fluent-bit/flb_upstream.h>
 #include <fluent-bit/flb_sds.h>
 #include <fluent-bit/flb_sqldb.h>
@@ -75,6 +77,9 @@ struct flb_azure_blob {
     flb_sds_t log_key;
     int out_format;
     int json_date_format;
+    int append_rollover;
+    struct flb_hash_table *rollover_gens;
+    pthread_mutex_t rollover_lock;
     flb_sds_t auth_type;
     flb_sds_t sas_token;
     flb_sds_t database_file;

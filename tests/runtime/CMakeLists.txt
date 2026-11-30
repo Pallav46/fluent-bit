@@ -266,6 +266,7 @@ if(FLB_IN_LIB)
   # the mock Azure server uses POSIX sockets
   if(NOT FLB_SYSTEM_WINDOWS)
     FLB_RT_TEST(FLB_OUT_AZURE_BLOB       "out_azure_blob_format.c")
+    FLB_RT_TEST(FLB_OUT_AZURE_BLOB       "out_azure_blob_rollover.c")
   endif()
   FLB_RT_TEST(FLB_OUT_AZURE_KUSTO      "out_azure_kusto.c")
   FLB_RT_TEST(FLB_OUT_ARVANCLOUD_CLOUDLOGS "out_arvancloud_cloudlogs.c")

@@ -635,6 +635,22 @@ struct flb_azure_blob *flb_azure_blob_conf_create(struct flb_output_instance *in
         }
     }
 
+    if (ctx->append_rollover) {
+        ctx->rollover_gens = flb_hash_table_create(FLB_HASH_TABLE_EVICT_NONE,
+                                                   64, 0);
+        if (!ctx->rollover_gens) {
+            flb_plg_error(ctx->ins, "cannot create append rollover table");
+            flb_free(ctx);
+            return NULL;
+        }
+        if (pthread_mutex_init(&ctx->rollover_lock, NULL) != 0) {
+            flb_plg_error(ctx->ins, "cannot initialize append rollover lock");
+            flb_hash_table_destroy(ctx->rollover_gens);
+            flb_free(ctx);
+            return NULL;
+        }
+    }
+
     ctx->json_date_format = FLB_PACK_JSON_DATE_ISO8601;
     tmp = (char *) flb_output_get_property("json_date_format", ins);
     if (tmp) {
@@ -901,6 +917,11 @@ void flb_azure_blob_conf_destroy(struct flb_azure_blob *ctx)
         flb_upstream_destroy(ctx->u);
     }
 
+
+    if (ctx->rollover_gens) {
+        flb_hash_table_destroy(ctx->rollover_gens);
+        pthread_mutex_destroy(&ctx->rollover_lock);
+    }
 
     azb_db_close(ctx);
     flb_free(ctx);
